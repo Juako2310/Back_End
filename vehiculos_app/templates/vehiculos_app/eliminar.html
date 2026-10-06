@@ -1,0 +1,15 @@
+{% extends 'vehiculos_app/base.html' %}
+
+{% block content %}
+<div class="alert alert-danger text-center mx-auto" style="max-width: 600px;">
+    <h2>¿Estás seguro?</h2>
+    <p class="lead">Vas a eliminar permanentemente el vehículo: <br> 
+    <strong>{{ vehiculo.marca }} {{ vehiculo.modelo }} ({{ vehiculo.anio_fabricacion }})</strong>.</p>
+    
+    <form method="POST" class="mt-4">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sí, eliminar definitivamente</button>
+        <a href="{% url 'lista_vehiculos' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
