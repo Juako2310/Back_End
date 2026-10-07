@@ -1,11 +1,14 @@
 {% extends 'vehiculos_app/base.html' %}
 
 {% block content %}
-<div class="card p-4 mx-auto" style="max-width: 600px;">
+<div class="container mt-5">
     <h2>Añadir Nuevo Vehículo</h2>
-    <form method="POST" class="mt-3">
+    
+    <form method="POST">
         {% csrf_token %}
+        
         {{ form.as_p }}
+        
         <div class="mt-3">
             <button type="submit" class="btn btn-success">Guardar Vehículo</button>
             <a href="{% url 'lista_vehiculos' %}" class="btn btn-secondary">Cancelar</a>
