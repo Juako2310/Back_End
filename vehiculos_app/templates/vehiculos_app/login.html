@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión - Automotora</title>
+
+    <style>
+        /* ESTILOS GENERALES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #1e293b;
+
+            background: linear-gradient(
+                135deg,
+                #dbeafe 0%,
+                #eff6ff 50%,
+                #bfdbfe 100%
+            );
+        }
+
+        /* TARJETA DE INICIO DE SESIÓN */
+        .contenedor-login {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 35px;
+            background-color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.12);
+        }
+
+        /* TÍTULO Y DESCRIPCIÓN */
+        h1 {
+            margin-bottom: 10px;
+            color: #1d4ed8;
+            font-size: 30px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitulo {
+            margin-bottom: 25px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* FORMULARIO */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            margin-top: 8px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 15px;
+            font-family: inherit;
+            font-size: 15px;
+            color: #1e293b;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+
+            transition: border-color 0.2s,
+                        box-shadow 0.2s,
+                        background-color 0.2s;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:hover {
+            border-color: #93c5fd;
+        }
+
+        input:focus {
+            background-color: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        /* BOTÓN */
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .mensajes-django {
+            margin-bottom: 20px;
+        }
+        
+        .alerta {
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #b91c1c;
+            background-color: #fee2e2;
+            border: 1px solid #fecaca;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor-login">
+
+        <h1>Iniciar sesión</h1>
+        <p class="subtitulo">Ingresa tus credenciales para continuar.</p>
+
+        <!-- Bloque para mostrar mensajes de error de Django (Contraseña incorrecta) -->
+        {% if messages %}
+        <div class="mensajes-django">
+            {% for message in messages %}
+                <div class="alerta">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Formulario procesado por Django (POST) -->
+        <form method="POST">
+            {% csrf_token %}
+            
+            <label for="username">Usuario:</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Ingresa tu usuario"
+                required
+            >
+
+            <label for="password">Contraseña:</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Ingresa tu contraseña"
+                required
+            >
+
+            <button type="submit">Ingresar</button>
+        </form>
+
+    </div>
+
+</body>
+</html>

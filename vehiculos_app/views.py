@@ -1,7 +1,8 @@
 import datetime
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -12,18 +13,47 @@ from rest_framework.authentication import TokenAuthentication
 
 from .models import Vehiculo
 
+def login_pagina(request):
+    # Si el usuario ya inició sesión, redirigir al inicio
+    if request.user.is_authenticated:
+        return redirect('inicio')
+        
+    if request.method == 'POST':
+        username_req = request.POST.get('username')
+        password_req = request.POST.get('password')
+        
+        usuario = authenticate(request, username=username_req, password=password_req)
+        
+        if usuario is not None:
+            login(request, usuario)
+            return redirect('inicio')
+        else:
+            messages.error(request, 'Usuario o contraseña incorrectos')
+            
+    return render(request, 'vehiculos_app/login.html')
 
+def logout_pagina(request):
+    logout(request)
+    return redirect('login_pagina')
+
+@login_required
 def inicio(request):
     vehiculos = Vehiculo.objects.all()
     return render(request, 'vehiculos_app/inicio.html', {'vehiculos': vehiculos})
 
+@login_required
 def crear_vehiculo(request):
     if request.method == 'POST':
-        marca = request.POST['marca']
-        modelo = request.POST['modelo']
-        precio = request.POST['precio']
-        stock = request.POST['stock']
-        anio_fabricacion = request.POST['anio_fabricacion']
+        marca = request.POST.get('marca')
+        modelo = request.POST.get('modelo')
+        precio = request.POST.get('precio', 0)
+        stock = request.POST.get('stock', 0)
+        anio_fabricacion = request.POST.get('anio_fabricacion')
+
+        # Validaciones para el formulario web
+        if int(precio) < 1 or int(stock) < 0:
+            messages.error(request, 'El precio debe ser mayor a 0 y el stock no puede ser negativo.')
+            return render(request, 'vehiculos_app/crear.html')
 
         Vehiculo.objects.create(
             marca=marca,
@@ -32,39 +62,51 @@ def crear_vehiculo(request):
             stock=stock,
             anio_fabricacion=anio_fabricacion
         )
+        messages.success(request, 'Vehículo creado correctamente.')
         return redirect('inicio')
+        
     return render(request, 'vehiculos_app/crear.html')
 
+@login_required
 def detalle_vehiculo(request, id):
     vehiculo = get_object_or_404(Vehiculo, id=id)
     return render(request, 'vehiculos_app/detalle.html', {'vehiculo': vehiculo})
 
+@login_required
 def editar_vehiculo(request, id):
     vehiculo = get_object_or_404(Vehiculo, id=id)
 
     if request.method == 'POST':
-        vehiculo.marca = request.POST['marca']
-        vehiculo.modelo = request.POST['modelo']
-        vehiculo.precio = request.POST['precio']
-        vehiculo.stock = request.POST['stock']
-        vehiculo.anio_fabricacion = request.POST['anio_fabricacion']
+        precio = request.POST.get('precio', 0)
+        stock = request.POST.get('stock', 0)
+
+        # Validaciones de la rúbrica
+        if int(precio) < 1 or int(stock) < 0:
+            messages.error(request, 'El precio debe ser mayor a 0 y el stock no puede ser negativo.')
+            return render(request, 'vehiculos_app/editar.html', {'vehiculo': vehiculo})
+
+        vehiculo.marca = request.POST.get('marca')
+        vehiculo.modelo = request.POST.get('modelo')
+        vehiculo.precio = precio
+        vehiculo.stock = stock
+        vehiculo.anio_fabricacion = request.POST.get('anio_fabricacion')
         vehiculo.save()
+        
+        messages.success(request, 'Vehículo actualizado correctamente.')
         return redirect('inicio')
     
     return render(request, 'vehiculos_app/editar.html', {'vehiculo': vehiculo})
 
+@login_required
 def eliminar_vehiculo(request, id):
     vehiculo = get_object_or_404(Vehiculo, id=id)
 
     if request.method == 'POST':
         vehiculo.delete()
+        messages.success(request, 'Vehículo eliminado correctamente.')
         return redirect('inicio')
     
     return render(request, 'vehiculos_app/eliminar.html', {'vehiculo': vehiculo})
-
-def login_pagina(request):
-    return render(request, 'vehiculos_app/login.html')
-
 
 class LoginAPIView(APIView):
     permission_classes = [AllowAny]

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Principal - Automotora</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .btn { padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+        .btn-blue { background: #2563eb; color: white; }
+        .btn-red { background: #ef4444; color: white; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #1e293b; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Panel de Vehículos (Bienvenido {{ user.username }})</h2>
+        <div>
+            <a href="{% url 'crear_vehiculo' %}" class="btn btn-blue">+ Nuevo Vehículo</a>
+            <a href="{% url 'logout_pagina' %}" class="btn btn-red">Cerrar Sesión</a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color: green;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Año</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vehiculos %}
+            <tr>
+                <td>{{ v.id }}</td>
+                <td>{{ v.marca }}</td>
+                <td>{{ v.modelo }}</td>
+                <td>${{ v.precio }}</td>
+                <td>{{ v.stock }}</td>
+                <td>{{ v.anio_fabricacion }}</td>
+                <td>
+                    <a href="{% url 'detalle_vehiculo' v.id %}">Ver</a> |
+                    <a href="{% url 'editar_vehiculo' v.id %}">Editar</a> |
+                    <a href="{% url 'eliminar_vehiculo' v.id %}" style="color:red;">Eliminar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No hay vehículos registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

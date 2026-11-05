@@ -16,4 +16,5 @@ urlpatterns = [
     path('api/vehiculos/', views.VehiculosApiView.as_view(), name='api_vehiculos'),
 
     path('api/vehiculos/<int:id>/', views.VehiculoDetalleApiView.as_view(), name='api_vehiculo_detalle'),
+    path('logout/', views.logout_pagina, name='logout_pagina'),
 ]

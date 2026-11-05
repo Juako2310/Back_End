@@ -138,3 +138,11 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
 }
+LOGIN_URL = 'login_pagina'
+# Parche de compatibilidad para Django con MariaDB/MySQL en XAMPP
+from django.db.backends.base.base import BaseDatabaseWrapper
+from django.db.backends.mysql.features import DatabaseFeatures
+
+BaseDatabaseWrapper.check_database_version_supported = lambda self: None
+
+DatabaseFeatures.can_return_columns_from_insert = False

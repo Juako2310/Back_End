@@ -9,7 +9,7 @@
     <form method="POST" class="mt-4">
         {% csrf_token %}
         <button type="submit" class="btn btn-danger">Sí, eliminar definitivamente</button>
-        <a href="{% url 'lista_vehiculos' %}" class="btn btn-secondary">Cancelar</a>
+        <a href="{% url 'inicio' %}" class="btn btn-secondary">Cancelar</a>
     </form>
 </div>
 {% endblock %}

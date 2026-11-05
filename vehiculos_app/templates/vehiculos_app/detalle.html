@@ -1,0 +1,23 @@
+{% extends 'vehiculos_app/base.html' %}
+
+{% block content %}
+<div class="card mx-auto mt-4" style="max-width: 600px;">
+    <div class="card-header bg-info text-white">
+        <h3 class="mb-0">Detalles del Vehículo</h3>
+    </div>
+    <div class="card-body">
+        <ul class="list-group list-group-flush mb-4">
+            <li class="list-group-item"><strong>ID de Registro:</strong> {{ vehiculo.id }}</li>
+            <li class="list-group-item"><strong>Marca:</strong> {{ vehiculo.marca }}</li>
+            <li class="list-group-item"><strong>Modelo:</strong> {{ vehiculo.modelo }}</li>
+            <li class="list-group-item"><strong>Precio:</strong> ${{ vehiculo.precio }}</li>
+            <li class="list-group-item"><strong>Stock Disponible:</strong> {{ vehiculo.stock }} unidades</li>
+            <li class="list-group-item"><strong>Año de Fabricación:</strong> {{ vehiculo.anio_fabricacion }}</li>
+        </ul>
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'inicio' %}" class="btn btn-secondary">Volver al Panel</a>
+            <a href="{% url 'editar_vehiculo' vehiculo.id %}" class="btn btn-warning">Editar Vehículo</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,15 +1,43 @@
 {% extends 'vehiculos_app/base.html' %}
 
 {% block content %}
-<div class="card p-4 mx-auto" style="max-width: 600px;">
-    <h2>Editar Vehículo</h2>
-    <form method="POST" class="mt-3">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div class="mt-3">
-            <button type="submit" class="btn btn-primary">Actualizar Datos</button>
-            <a href="{% url 'lista_vehiculos' %}" class="btn btn-secondary">Cancelar</a>
-        </div>
-    </form>
+<div class="card mx-auto mt-4" style="max-width: 600px;">
+    <div class="card-header bg-warning">
+        <h3 class="mb-0">Editar Vehículo #{{ vehiculo.id }}</h3>
+    </div>
+    <div class="card-body">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-bold">Marca:</label>
+                <input type="text" name="marca" class="form-control" value="{{ vehiculo.marca }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Modelo:</label>
+                <input type="text" name="modelo" class="form-control" value="{{ vehiculo.modelo }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Precio ($):</label>
+                <input type="number" name="precio" class="form-control" value="{{ vehiculo.precio }}" min="1" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Stock:</label>
+                <input type="number" name="stock" class="form-control" value="{{ vehiculo.stock }}" min="0" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Año de Fabricación:</label>
+                <input type="number" name="anio_fabricacion" class="form-control" value="{{ vehiculo.anio_fabricacion }}" required>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success">Actualizar Cambios</button>
+                <a href="{% url 'inicio' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}
