@@ -24,11 +24,7 @@
         <h3 class="mb-0 fw-bold">Agregar Nuevo Vehículo</h3>
     </div>
     <div class="card-body p-4">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-danger">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
+
         <form method="POST">
             {% csrf_token %}
             <div class="mb-3">

@@ -24,38 +24,119 @@
         <h3 class="mb-0 fw-bold">Editar Vehículo</h3>
     </div>
     <div class="card-body p-4">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-danger">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
-        <form method="POST">
-            {% csrf_token %}
+        
+        <!-- Quitamos method="POST" y el csrf_token para que JS tome el control -->
+        <form id="formEditar">
+            
             <div class="mb-3">
                 <label class="form-label fw-bold">Marca:</label>
-                <input type="text" name="marca" class="form-control" value="{{ vehiculo.marca }}" maxlength="50" required>
+                <!-- Agregamos id para capturarlo en el Script -->
+                <input type="text" id="marca" name="marca" class="form-control" value="{{ vehiculo.marca }}" maxlength="50" required>
             </div>
+            
             <div class="mb-3">
                 <label class="form-label fw-bold">Modelo:</label>
-                <input type="text" name="modelo" class="form-control" value="{{ vehiculo.modelo }}" maxlength="50" required>
+                <input type="text" id="modelo" name="modelo" class="form-control" value="{{ vehiculo.modelo }}" maxlength="50" required>
             </div>
+            
             <div class="mb-3">
                 <label class="form-label fw-bold">Precio ($):</label>
-                <input type="number" name="precio" class="form-control" value="{{ vehiculo.precio }}" min="500000" max="100000000" required>
+                <input type="number" id="precio" name="precio" class="form-control" value="{{ vehiculo.precio }}" min="500000" max="100000000" required>
             </div>
+            
             <div class="mb-3">
                 <label class="form-label fw-bold">Stock:</label>
-                <input type="number" name="stock" class="form-control" value="{{ vehiculo.stock }}" min="0" required>
+                <input type="number" id="stock" name="stock" class="form-control" value="{{ vehiculo.stock }}" min="0" required>
             </div>
+            
             <div class="mb-3">
                 <label class="form-label fw-bold">Año de Fabricación:</label>
-                <input type="number" name="anio_fabricacion" class="form-control" value="{{ vehiculo.anio_fabricacion }}" required>
+                <input type="number" id="anio_fabricacion" name="anio_fabricacion" class="form-control" value="{{ vehiculo.anio_fabricacion }}" required>
             </div>
+            
             <div class="mt-4 d-grid gap-2">
-                <button type="submit" class="btn btn-success btn-lg fw-bold">Actualizar Cambios</button>
+                <button type="submit" id="btnGuardar" class="btn btn-success btn-lg fw-bold">Actualizar Cambios</button>
                 <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Cancelar</a>
             </div>
+
         </form>
+
+        <!-- Párrafo para mostrar el estado del guardado -->
+        <p id="mensaje" class="mt-3 text-center fw-bold"></p>
     </div>
 </div>
+
+<script>
+    const formEditar = document.getElementById('formEditar');
+    const mensaje = document.getElementById('mensaje');
+    const btnGuardar = document.getElementById('btnGuardar');
+    
+    // Obtenemos el token de autorización
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    
+    // Lo envolvemos en comillas para que el validador de JS no marque error
+    const vehiculoId = "{{ vehiculo.id }}";
+
+    formEditar.addEventListener('submit', async function(e) {
+        e.preventDefault(); // Evita que la página intente hacer un envío tradicional
+
+        if (!token) {
+            window.location.href = '/';
+            return;
+        }
+
+        btnGuardar.disabled = true;
+        mensaje.textContent = 'Actualizando vehículo...';
+        mensaje.className = 'mt-3 text-center fw-bold text-dark';
+
+        // Capturamos los valores actuales del formulario
+        const datos = {
+            marca: document.getElementById('marca').value,
+            modelo: document.getElementById('modelo').value,
+            precio: parseInt(document.getElementById('precio').value),
+            stock: parseInt(document.getElementById('stock').value),
+            anio_fabricacion: parseInt(document.getElementById('anio_fabricacion').value)
+        };
+
+        try {
+            // Ejecutamos el método PUT hacia la API
+            const respuesta = await fetch(`/api/vehiculos/${vehiculoId}/`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Token ${token}`
+                },
+                body: JSON.stringify(datos)
+            });
+
+            if (respuesta.status === 401 || respuesta.status === 403) {
+                localStorage.removeItem('token');
+                sessionStorage.removeItem('token');
+                window.location.href = '/';
+                return;
+            }
+
+            const data = await respuesta.json();
+
+            if (respuesta.ok) {
+                mensaje.textContent = 'Vehículo actualizado correctamente. Redirigiendo...';
+                mensaje.className = 'mt-3 text-center fw-bold text-success';
+                
+                // Redirecciona al panel principal tras el éxito
+                setTimeout(() => {
+                    window.location.href = '/inicio/';
+                }, 1000);
+            } else {
+                mensaje.textContent = data.error || 'Error al actualizar el vehículo.';
+                mensaje.className = 'mt-3 text-center fw-bold text-danger';
+                btnGuardar.disabled = false;
+            }
+        } catch (error) {
+            console.error(error);
+            mensaje.textContent = 'Error de conexión con el servidor.';
+            mensaje.className = 'mt-3 text-center fw-bold text-danger';
+            btnGuardar.disabled = false;
+        }
+    });
+</script>
 {% endblock %}
