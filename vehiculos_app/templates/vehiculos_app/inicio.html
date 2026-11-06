@@ -1,66 +1,65 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Principal - Automotora</title>
-    <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; padding: 20px; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .btn { padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; }
-        .btn-blue { background: #2563eb; color: white; }
-        .btn-red { background: #ef4444; color: white; }
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-        th { background: #1e293b; color: white; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h2>Panel de Vehículos (Bienvenido {{ user.username }})</h2>
-        <div>
-            <a href="{% url 'crear_vehiculo' %}" class="btn btn-blue">+ Nuevo Vehículo</a>
-            <a href="{% url 'logout_pagina' %}" class="btn btn-red">Cerrar Sesión</a>
-        </div>
-    </div>
+{% extends 'vehiculos_app/base.html' %}
 
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.8)), 
+                    url('https://images.unsplash.com/photo-1583121274602-3e2820c69888?q=80&w=1920&auto=format&fit=crop') !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+    }
+    .tarjeta-cristal {
+        background-color: rgba(255, 255, 255, 0.92) !important;
+        backdrop-filter: blur(10px);
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+</style>
+
+<div class="card tarjeta-cristal p-4 mt-4 mx-auto" style="max-width: 1000px;">
+    <h2 class="text-center text-primary fw-bold mb-4">Inventario de Vehículos</h2>
+    
     {% if messages %}
         {% for message in messages %}
-            <p style="color: green;">{{ message }}</p>
+            <div class="alert alert-success">{{ message }}</div>
         {% endfor %}
     {% endif %}
 
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Marca</th>
-                <th>Modelo</th>
-                <th>Precio</th>
-                <th>Stock</th>
-                <th>Año</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for v in vehiculos %}
-            <tr>
-                <td>{{ v.id }}</td>
-                <td>{{ v.marca }}</td>
-                <td>{{ v.modelo }}</td>
-                <td>${{ v.precio }}</td>
-                <td>{{ v.stock }}</td>
-                <td>{{ v.anio_fabricacion }}</td>
-                <td>
-                    <a href="{% url 'detalle_vehiculo' v.id %}">Ver</a> |
-                    <a href="{% url 'editar_vehiculo' v.id %}">Editar</a> |
-                    <a href="{% url 'eliminar_vehiculo' v.id %}" style="color:red;">Eliminar</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7">No hay vehículos registrados.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</body>
-</html>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Año</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in vehiculos %}
+                <tr>
+                    <td class="fw-bold">{{ v.marca }}</td>
+                    <td>{{ v.modelo }}</td>
+                    <td>${{ v.precio }}</td>
+                    <td>{{ v.stock }}</td>
+                    <td>{{ v.anio_fabricacion }}</td>
+                    <td>
+                        <a href="{% url 'detalle_vehiculo' v.id %}" class="btn btn-sm btn-info text-white">Ver</a>
+                        <a href="{% url 'editar_vehiculo' v.id %}" class="btn btn-sm btn-warning">Editar</a>
+                        <a href="{% url 'eliminar_vehiculo' v.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4">No hay vehículos registrados en el inventario.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

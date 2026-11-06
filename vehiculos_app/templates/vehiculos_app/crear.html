@@ -1,11 +1,29 @@
 {% extends 'vehiculos_app/base.html' %}
 
 {% block content %}
-<div class="card mx-auto mt-4" style="max-width: 600px;">
-    <div class="card-header bg-primary text-white">
-        <h3 class="mb-0">Agregar Nuevo Vehículo</h3>
+<style>
+    body {
+        background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.8)), 
+                    url('https://images.unsplash.com/photo-1617531653332-bd46c24f2068?q=80&w=1920&auto=format&fit=crop') !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+    }
+    .tarjeta-cristal {
+        background-color: rgba(255, 255, 255, 0.92) !important;
+        backdrop-filter: blur(10px);
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        overflow: hidden;
+    }
+</style>
+
+<div class="card tarjeta-cristal mx-auto mt-4" style="max-width: 600px;">
+    <div class="card-header bg-primary text-white text-center py-3">
+        <h3 class="mb-0 fw-bold">Agregar Nuevo Vehículo</h3>
     </div>
-    <div class="card-body">
+    <div class="card-body p-4">
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-danger">{{ message }}</div>
@@ -15,15 +33,15 @@
             {% csrf_token %}
             <div class="mb-3">
                 <label class="form-label fw-bold">Marca:</label>
-                <input type="text" name="marca" class="form-control" required>
+                <input type="text" name="marca" class="form-control" placeholder="Ej: Toyota" maxlength="50" required>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">Modelo:</label>
-                <input type="text" name="modelo" class="form-control" required>
+                <input type="text" name="modelo" class="form-control" placeholder="Ej: Corolla" maxlength="50" required>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">Precio ($):</label>
-                <input type="number" name="precio" class="form-control" min="1" required>
+                <input type="number" name="precio" class="form-control" min="500000" max="100000000" required>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">Stock:</label>
@@ -33,9 +51,9 @@
                 <label class="form-label fw-bold">Año de Fabricación:</label>
                 <input type="number" name="anio_fabricacion" class="form-control" min="1900" max="2026" required>
             </div>
-            <div class="mt-4">
-                <button type="submit" class="btn btn-primary">Guardar Registro</button>
-                <a href="{% url 'inicio' %}" class="btn btn-secondary">Cancelar</a>
+            <div class="mt-4 d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg fw-bold">Guardar Registro</button>
+                <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Cancelar</a>
             </div>
         </form>
     </div>

@@ -1,15 +1,37 @@
 {% extends 'vehiculos_app/base.html' %}
 
 {% block content %}
-<div class="alert alert-danger text-center mx-auto" style="max-width: 600px;">
-    <h2>¿Estás seguro?</h2>
-    <p class="lead">Vas a eliminar permanentemente el vehículo: <br> 
-    <strong>{{ vehiculo.marca }} {{ vehiculo.modelo }} ({{ vehiculo.anio_fabricacion }})</strong>.</p>
+<style>
+    body {
+        background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(0, 0, 0, 0.9)), 
+                    url('https://images.unsplash.com/photo-1503371064186-b48ffb31d33a?q=80&w=1920&auto=format&fit=crop') !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+    }
+    .tarjeta-cristal {
+        background-color: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(10px);
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+    }
+</style>
+
+<div class="alert tarjeta-cristal text-center mx-auto mt-5 p-5" style="max-width: 600px;">
+    <h2 class="text-danger fw-bold mb-3">⚠️ Confirmar Eliminación</h2>
+    <p class="lead text-dark">Estás a punto de eliminar permanentemente el siguiente vehículo:</p>
     
-    <form method="POST" class="mt-4">
+    <div class="bg-light border rounded p-3 my-4">
+        <h4 class="mb-0"><strong>{{ vehiculo.marca }} {{ vehiculo.modelo }} ({{ vehiculo.anio_fabricacion }})</strong></h4>
+    </div>
+    
+    <p class="text-muted small">Esta acción no se puede deshacer.</p>
+    
+    <form method="POST" class="mt-4 d-flex justify-content-center gap-3">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Sí, eliminar definitivamente</button>
-        <a href="{% url 'inicio' %}" class="btn btn-secondary">Cancelar</a>
+        <a href="{% url 'inicio' %}" class="btn btn-secondary px-4">Cancelar</a>
+        <button type="submit" class="btn btn-danger px-4 fw-bold">Sí, eliminar definitivamente</button>
     </form>
 </div>
 {% endblock %}

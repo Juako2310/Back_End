@@ -1,22 +1,40 @@
 {% extends 'vehiculos_app/base.html' %}
 
 {% block content %}
-<div class="card mx-auto mt-4" style="max-width: 600px;">
-    <div class="card-header bg-info text-white">
-        <h3 class="mb-0">Detalles del Vehículo</h3>
+<style>
+    body {
+        background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.8)), 
+                    url('https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?q=80&w=1920&auto=format&fit=crop') !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+    }
+    .tarjeta-cristal {
+        background-color: rgba(255, 255, 255, 0.92) !important;
+        backdrop-filter: blur(10px);
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        overflow: hidden;
+    }
+</style>
+
+<div class="card tarjeta-cristal mx-auto mt-4" style="max-width: 600px;">
+    <div class="card-header bg-info text-white text-center py-3">
+        <h3 class="mb-0 fw-bold">Ficha Técnica del Vehículo</h3>
     </div>
-    <div class="card-body">
-        <ul class="list-group list-group-flush mb-4">
-            <li class="list-group-item"><strong>ID de Registro:</strong> {{ vehiculo.id }}</li>
-            <li class="list-group-item"><strong>Marca:</strong> {{ vehiculo.marca }}</li>
-            <li class="list-group-item"><strong>Modelo:</strong> {{ vehiculo.modelo }}</li>
-            <li class="list-group-item"><strong>Precio:</strong> ${{ vehiculo.precio }}</li>
-            <li class="list-group-item"><strong>Stock Disponible:</strong> {{ vehiculo.stock }} unidades</li>
-            <li class="list-group-item"><strong>Año de Fabricación:</strong> {{ vehiculo.anio_fabricacion }}</li>
+    <div class="card-body p-4">
+        <ul class="list-group list-group-flush mb-4 rounded border">
+            <li class="list-group-item d-flex justify-content-between"><strong>ID de Registro:</strong> <span>#{{ vehiculo.id }}</span></li>
+            <li class="list-group-item d-flex justify-content-between"><strong>Marca:</strong> <span class="fw-bold">{{ vehiculo.marca }}</span></li>
+            <li class="list-group-item d-flex justify-content-between"><strong>Modelo:</strong> <span>{{ vehiculo.modelo }}</span></li>
+            <li class="list-group-item d-flex justify-content-between"><strong>Precio:</strong> <span class="text-success fw-bold">${{ vehiculo.precio }}</span></li>
+            <li class="list-group-item d-flex justify-content-between"><strong>Stock Disponible:</strong> <span>{{ vehiculo.stock }} unidades</span></li>
+            <li class="list-group-item d-flex justify-content-between"><strong>Año de Fabricación:</strong> <span>{{ vehiculo.anio_fabricacion }}</span></li>
         </ul>
-        <div class="d-flex justify-content-between">
-            <a href="{% url 'inicio' %}" class="btn btn-secondary">Volver al Panel</a>
-            <a href="{% url 'editar_vehiculo' vehiculo.id %}" class="btn btn-warning">Editar Vehículo</a>
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'inicio' %}" class="btn btn-secondary px-4">Volver</a>
+            <a href="{% url 'editar_vehiculo' vehiculo.id %}" class="btn btn-warning px-4 fw-bold">Editar</a>
         </div>
     </div>
 </div>
