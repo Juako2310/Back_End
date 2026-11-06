@@ -21,11 +21,9 @@
 <div class="card tarjeta-cristal p-4 mt-4 mx-auto" style="max-width: 1000px;">
     <h2 class="text-center text-primary fw-bold mb-4">Inventario de Vehículos</h2>
     
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-success">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
+    <p id="mensaje" role="status" aria-live="polite" class="text-center fw-bold text-secondary">
+        Cargando vehículos...
+    </p>
 
     <div class="table-responsive">
         <table class="table table-hover align-middle">
@@ -39,27 +37,103 @@
                     <th>Acciones</th>
                 </tr>
             </thead>
-            <tbody>
-                {% for v in vehiculos %}
-                <tr>
-                    <td class="fw-bold">{{ v.marca }}</td>
-                    <td>{{ v.modelo }}</td>
-                    <td>${{ v.precio }}</td>
-                    <td>{{ v.stock }}</td>
-                    <td>{{ v.anio_fabricacion }}</td>
-                    <td>
-                        <a href="{% url 'detalle_vehiculo' v.id %}" class="btn btn-sm btn-info text-white">Ver</a>
-                        <a href="{% url 'editar_vehiculo' v.id %}" class="btn btn-sm btn-warning">Editar</a>
-                        <a href="{% url 'eliminar_vehiculo' v.id %}" class="btn btn-sm btn-danger">Eliminar</a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="6" class="text-center py-4">No hay vehículos registrados en el inventario.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
+            <tbody id="lista-vehiculos"></tbody>
         </table>
     </div>
 </div>
+
+<script>
+    const listaVehiculos = document.getElementById('lista-vehiculos');
+    const mensaje = document.getElementById('mensaje');
+
+    async function cargarVehiculos() {
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+
+        if (!token) {
+            mensaje.textContent = 'Debes iniciar sesión para ver el inventario.';
+            window.location.href = '/';
+            return;
+        }
+
+        try {
+            const respuesta = await fetch('/api/vehiculos/', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Token ${token}`
+                }
+            });
+
+            if (respuesta.status === 401 || respuesta.status === 403) {
+                localStorage.removeItem('token');
+                sessionStorage.removeItem('token');
+                window.location.href = '/';
+                return;
+            }
+
+            if (!respuesta.ok) {
+                mensaje.textContent = 'Error al consultar los vehículos.';
+                return;
+            }
+
+            const vehiculos = await respuesta.json();
+
+            listaVehiculos.replaceChildren();
+
+            if (vehiculos.length === 0) {
+                mensaje.textContent = 'No hay vehículos registrados en el inventario.';
+                return;
+            }
+
+            mensaje.textContent = '';
+
+            vehiculos.forEach(v => {
+                const fila = document.createElement('tr');
+
+                const celdaMarca = document.createElement('td');
+                celdaMarca.className = 'fw-bold';
+                celdaMarca.textContent = v.marca;
+
+                const celdaModelo = document.createElement('td');
+                celdaModelo.textContent = v.modelo;
+
+                const celdaPrecio = document.createElement('td');
+                celdaPrecio.textContent = `$${v.precio}`;
+
+                const celdaStock = document.createElement('td');
+                celdaStock.textContent = v.stock;
+
+                const celdaAnio = document.createElement('td');
+                celdaAnio.textContent = v.anio_fabricacion;
+
+                const celdaBotones = document.createElement('td');
+
+                const enlaceDetalle = document.createElement('a');
+                enlaceDetalle.href = `/detalle/${v.id}/`;
+                enlaceDetalle.className = 'btn btn-sm btn-info text-white me-1';
+                enlaceDetalle.textContent = 'Ver';
+
+                const enlaceEditar = document.createElement('a');
+                enlaceEditar.href = `/editar/${v.id}/`;
+                enlaceEditar.className = 'btn btn-sm btn-warning me-1';
+                enlaceEditar.textContent = 'Editar';
+
+                const enlaceEliminar = document.createElement('a');
+                enlaceEliminar.href = `/eliminar/${v.id}/`;
+                enlaceEliminar.className = 'btn btn-sm btn-danger';
+                enlaceEliminar.textContent = 'Eliminar';
+
+                celdaBotones.append(enlaceDetalle, enlaceEditar, enlaceEliminar);
+
+                fila.append(celdaMarca, celdaModelo, celdaPrecio, celdaStock, celdaAnio, celdaBotones);
+                listaVehiculos.appendChild(fila);
+            });
+
+        } catch (error) {
+            mensaje.textContent = 'No se pudo conectar con el servidor.';
+            console.error('Error al cargar vehículos:', error);
+        }
+    }
+
+    cargarVehiculos();
+</script>
 {% endblock %}

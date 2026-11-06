@@ -1,4 +1,3 @@
-import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -17,21 +16,6 @@ from .models import Vehiculo
 # VISTAS WEB (SESIONES + HTML)
 
 def login_pagina(request):
-    if request.user.is_authenticated:
-        return redirect('inicio')
-        
-    if request.method == 'POST':
-        username_req = request.POST.get('username')
-        password_req = request.POST.get('password')
-        
-        usuario = authenticate(request, username=username_req, password=password_req)
-        
-        if usuario is not None:
-            login(request, usuario)
-            return redirect('inicio')
-        else:
-            messages.error(request, 'Usuario o contraseña incorrectos')
-            
     return render(request, 'vehiculos_app/login.html')
 
 def logout_pagina(request):
@@ -40,8 +24,7 @@ def logout_pagina(request):
 
 @login_required
 def inicio(request):
-    vehiculos = Vehiculo.objects.all()
-    return render(request, 'vehiculos_app/inicio.html', {'vehiculos': vehiculos})
+    return render(request, 'vehiculos_app/inicio.html')
 
 @login_required
 def crear_vehiculo(request):
@@ -141,9 +124,13 @@ class LoginAPIView(APIView):
         usuario = authenticate(username=username, password=password)
 
         if usuario is not None:
+
+            login(request, usuario)
+            
             token, creado = Token.objects.get_or_create(user=usuario)
+            
             return Response({
-                'mensaje': 'Autenticación correcta',
+                'mensaje': 'Autenticacion correcta',
                 'usuario': usuario.username,
                 'token': token.key
             }, status=status.HTTP_200_OK)
