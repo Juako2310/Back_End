@@ -1,2 +1,7 @@
+git diff -- automotora_prj/settings.py.venv/
 venv/
 __pycache__/
+*.pyc
+.env
+.env.local
+*.log

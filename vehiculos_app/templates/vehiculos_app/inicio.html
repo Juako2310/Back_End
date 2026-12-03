@@ -47,25 +47,14 @@
     const mensaje = document.getElementById('mensaje');
 
     async function cargarVehiculos() {
-        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-
-        if (!token) {
-            mensaje.textContent = 'Debes iniciar sesión para ver el inventario.';
-            window.location.href = '/';
-            return;
-        }
 
         try {
             const respuesta = await fetch('/api/vehiculos/', {
                 method: 'GET',
-                headers: {
-                    'Authorization': `Token ${token}`
-                }
+                credentials: 'same-origin'
             });
 
             if (respuesta.status === 401 || respuesta.status === 403) {
-                localStorage.removeItem('token');
-                sessionStorage.removeItem('token');
                 window.location.href = '/';
                 return;
             }

@@ -183,7 +183,8 @@
             Ingresa tus credenciales de administrador para gestionar el inventario.
         </p>
 
-        <form id="formLogin">
+        <form id="formLogin" method="POST" action="{% url 'login_web' %}">
+            {% csrf_token %}
 
             <label for="username">Usuario:</label>
             <input
@@ -209,59 +210,11 @@
 
         </form>
 
-        <p id="mensaje" role="status" aria-live="polite"></p>
+        <p id="mensaje" class="error" role="status" aria-live="polite">
+            {{ error|default:"" }}
+        </p>
 
     </div>
-
-    <script>
-        const formulario = document.getElementById('formLogin');
-        const mensaje = document.getElementById('mensaje');
-
-        formulario.addEventListener('submit', async function(event) {
-            event.preventDefault();
-
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-
-            mensaje.textContent = '';
-            mensaje.className = '';
-
-            try {
-                const respuesta = await fetch('/api/login/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
-                });
-
-                const datos = await respuesta.json();
-
-                if (respuesta.ok && datos.token) {
-                    localStorage.setItem('token', datos.token);
-
-                    mensaje.textContent = 'Autenticación correcta. Redirigiendo...';
-                    mensaje.className = 'exito';
-
-                    setTimeout(() => {
-                        window.location.href = '/inicio/';
-                    }, 500);
-                } else {
-                    mensaje.textContent =
-                        datos.error || 'Usuario o contraseña incorrectos';
-                    mensaje.className = 'error';
-                }
-
-            } catch (error) {
-                mensaje.textContent =
-                    'No se pudo conectar con el servidor. Intenta nuevamente.';
-                mensaje.className = 'error';
-            }
-        });
-    </script>
 
 </body>
 </html>
