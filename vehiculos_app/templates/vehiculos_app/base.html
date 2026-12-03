@@ -32,7 +32,13 @@
                             <span class="nav-link text-info">Hola, {{ user.username }}</span>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-danger fw-bold" href="{% url 'logout_pagina' %}">Cerrar Sesión</a>
+                            <form method="POST" action="{% url 'logout_pagina' %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="nav-link text-danger fw-bold border-0 bg-transparent">
+                                    Cerrar Sesión
+                                </button>
+                            </form>
                         </li>
                     {% endif %}
                 </ul>
