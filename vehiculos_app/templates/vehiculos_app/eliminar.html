@@ -1,93 +1,54 @@
 {% extends 'vehiculos_app/base.html' %}
 
 {% block content %}
-<style>
-    body {
-        /* Fondo con una foto diferente para la vista de eliminar */
-        background: linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.85)), 
-                    url('https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=1920&auto=format&fit=crop') !important;
-        background-size: cover !important;
-        background-position: center !important;
-        background-attachment: fixed !important;
-    }
-    .tarjeta-cristal {
-        background-color: rgba(255, 255, 255, 0.92) !important;
-        backdrop-filter: blur(10px);
-        border: none;
-        border-radius: 15px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-        overflow: hidden;
-    }
-</style>
 
-<div class="alert tarjeta-cristal text-center mx-auto mt-5 p-5" style="max-width: 600px;">
-    <h2 class="text-danger fw-bold mb-3">⚠️ Confirmar Eliminación</h2>
-    <p class="lead text-dark">Estás a punto de eliminar permanentemente el siguiente vehículo:</p>
-    
-    <div class="bg-light border rounded p-3 my-4">
-        <h4 class="mb-0"><strong>{{ vehiculo.marca }} {{ vehiculo.modelo }} ({{ vehiculo.anio_fabricacion }})</strong></h4>
+<div class="card mx-auto mt-5 shadow-lg"
+     style="max-width: 600px; border-radius: 15px;
+     background-color: rgba(255,255,255,0.95);
+     overflow: hidden;">
+
+    <div class="card-header bg-danger text-white text-center py-3">
+        <h3 class="mb-0 fw-bold">Eliminar vehículo</h3>
     </div>
-    
-    <p class="text-muted small">Esta acción no se puede deshacer.</p>
-    
-    <div class="mt-4 d-flex justify-content-center gap-3">
-        <a href="{% url 'inicio' %}" class="btn btn-secondary px-4">Cancelar</a>
-        <button type="button" id="btnEliminar" class="btn btn-danger px-4 fw-bold">Sí, eliminar definitivamente</button>
+
+    <div class="card-body p-4 text-center">
+
+        <h4>¿Estás seguro de eliminar este vehículo?</h4>
+
+        <hr>
+
+        <p><strong>Marca:</strong> {{ vehiculo.marca }}</p>
+        <p><strong>Modelo:</strong> {{ vehiculo.modelo }}</p>
+        <p><strong>Precio:</strong> ${{ vehiculo.precio }}</p>
+        <p><strong>Stock:</strong> {{ vehiculo.stock }}</p>
+        <p><strong>Año:</strong> {{ vehiculo.anio_fabricacion }}</p>
+
+        <div class="alert alert-warning">
+            Esta acción no se puede deshacer.
+        </div>
+
+        <form method="POST"
+              action="{% url 'eliminar_vehiculo' vehiculo.id %}">
+
+            {% csrf_token %}
+
+            <div class="d-grid gap-2">
+
+                <button type="submit"
+                        class="btn btn-danger btn-lg fw-bold">
+                    Confirmar eliminación
+                </button>
+
+                <a href="{% url 'inicio' %}"
+                   class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
     </div>
-    
-    <p id="mensaje" class="mt-3 fw-bold"></p>
 </div>
 
-<script>
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-    
-    // Con comillas para evitar la línea roja en el editor de código
-    const vehiculoId = "{{ vehiculo.id }}";
-    const btnEliminar = document.getElementById('btnEliminar');
-    const mensaje = document.getElementById('mensaje');
-
-    btnEliminar.addEventListener('click', async function() {
-        if (!token) {
-            window.location.href = '/';
-            return;
-        }
-
-        btnEliminar.disabled = true;
-        mensaje.textContent = 'Eliminando vehículo...';
-        mensaje.className = 'mt-3 fw-bold text-dark';
-
-        try {
-            const respuesta = await fetch(`/api/vehiculos/${vehiculoId}/`, {
-                method: 'DELETE',
-                headers: {
-                    'Authorization': `Token ${token}`
-                }
-            });
-
-            if (respuesta.status === 401 || respuesta.status === 403) {
-                localStorage.removeItem('token');
-                sessionStorage.removeItem('token');
-                window.location.href = '/';
-                return;
-            }
-
-            if (!respuesta.ok) {
-                throw new Error(`No se pudo eliminar el vehículo. HTTP ${respuesta.status}`);
-            }
-
-            mensaje.textContent = 'Vehículo eliminado correctamente. Volviendo al inicio...';
-            mensaje.className = 'mt-3 fw-bold text-success';
-
-            setTimeout(() => {
-                window.location.href = '/inicio/';
-            }, 1000);
-
-        } catch (error) {
-            console.error(error);
-            mensaje.textContent = error.message;
-            mensaje.className = 'mt-3 fw-bold text-danger';
-            btnEliminar.disabled = false;
-        }
-    });
-</script>
 {% endblock %}
