@@ -24,6 +24,8 @@ from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 
 from .models import Vehiculo, SesionJWT
+from .forms import VehiculoCrearForm, VehiculoEditarForm
+from .serializers import VehiculoSerializer
 
 
 @transaction.atomic
@@ -338,36 +340,16 @@ def inicio(request):
 
 @sesion_web_requerida
 def crear_vehiculo(request):
+    form = VehiculoCrearForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST':
-        marca = request.POST.get('marca', '')
-        modelo = request.POST.get('modelo', '')
-        precio = request.POST.get('precio', 0)
-        stock = request.POST.get('stock', 0)
-        anio_fabricacion = request.POST.get('anio_fabricacion')
-
-        if len(marca) > 50 or len(modelo) > 50:
-            messages.error(request, 'La marca y el modelo no pueden superar los 50 caracteres.')
-            return render(request, 'vehiculos_app/crear.html')
-
-        if int(precio) < 500000 or int(stock) < 0:
-            messages.error(request, 'El precio mínimo aceptado es de $500.000 y el stock no puede ser negativo.')
-            return render(request, 'vehiculos_app/crear.html')
-            
-        if int(precio) > 100000000:
-            messages.error(request, 'El precio excede el límite máximo permitido de $100.000.000.')
-            return render(request, 'vehiculos_app/crear.html')
-
-        Vehiculo.objects.create(
-            marca=marca,
-            modelo=modelo,
-            precio=precio,
-            stock=stock,
-            anio_fabricacion=anio_fabricacion
-        )
-        messages.success(request, 'Vehículo creado correctamente.')
-        return redirect('inicio')
-        
-    return render(request, 'vehiculos_app/crear.html')
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Vehículo creado correctamente.')
+            return redirect('inicio')
+        for campo, errores in form.errors.items():
+            for error in errores:
+                messages.error(request, f'{campo}: {error}')
+    return render(request, 'vehiculos_app/crear.html', {'form': form})
 
 @sesion_web_requerida
 def detalle_vehiculo(request, id):
@@ -377,37 +359,20 @@ def detalle_vehiculo(request, id):
 @sesion_web_requerida
 def editar_vehiculo(request, id):
     vehiculo = get_object_or_404(Vehiculo, id=id)
-
+    form = VehiculoEditarForm(
+        request.POST if request.method == 'POST' else None,
+        instance=vehiculo
+    )
     if request.method == 'POST':
-        marca = request.POST.get('marca', '')
-        modelo = request.POST.get('modelo', '')
-        precio = request.POST.get('precio', 0)
-        stock = request.POST.get('stock', 0)
-        anio_fabricacion = request.POST.get('anio_fabricacion')
-
-        if len(marca) > 50 or len(modelo) > 50:
-            messages.error(request, 'La marca y el modelo no pueden superar los 50 caracteres.')
-            return render(request, 'vehiculos_app/editar.html', {'vehiculo': vehiculo})
-
-        if int(precio) < 500000 or int(stock) < 0:
-            messages.error(request, 'El precio mínimo aceptado es de $500.000 y el stock no puede ser negativo.')
-            return render(request, 'vehiculos_app/editar.html', {'vehiculo': vehiculo})
-            
-        if int(precio) > 100000000:
-            messages.error(request, 'El precio excede el límite máximo permitido de $100.000.000.')
-            return render(request, 'vehiculos_app/editar.html', {'vehiculo': vehiculo})
-
-        vehiculo.marca = marca
-        vehiculo.modelo = modelo
-        vehiculo.precio = precio
-        vehiculo.stock = stock
-        vehiculo.anio_fabricacion = anio_fabricacion
-        vehiculo.save()
-        
-        messages.success(request, 'Vehículo actualizado correctamente.')
-        return redirect('inicio')
-    
-    return render(request, 'vehiculos_app/editar.html', {'vehiculo': vehiculo})
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Vehículo actualizado correctamente.')
+            return redirect('inicio')
+        for campo, errores in form.errors.items():
+            for error in errores:
+                messages.error(request, f'{campo}: {error}')
+        vehiculo.refresh_from_db()
+    return render(request, 'vehiculos_app/editar.html', {'vehiculo': vehiculo, 'form': form})
 
 @sesion_web_requerida
 def eliminar_vehiculo(request, id):
@@ -537,125 +502,55 @@ class LogoutAPIView(APIView):
 
 
 
+def errores_vehiculo(serializer):
+    errores = serializer.errors
+    mensaje = ' | '.join(
+        f'{campo}: {error}'
+        for campo, lista in errores.items()
+        for error in lista
+    )
+    return Response({'error': mensaje, 'errores': errores}, status=status.HTTP_400_BAD_REQUEST)
+
+
 class VehiculosApiView(APIView):
-    authentication_classes = [
-        JWTConSesionAuthentication,
-        SessionJWTAuthentication
-    ]
+    authentication_classes = [JWTConSesionAuthentication, SessionJWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        vehiculos = Vehiculo.objects.all()
-        datos = []
-
-        for v in vehiculos:
-            datos.append({
-                'id': v.id,
-                'marca': v.marca,
-                'modelo': v.modelo,
-                'precio': v.precio,
-                'stock': v.stock,
-                'anio_fabricacion': v.anio_fabricacion
-            })
-
-        return Response(datos, status=status.HTTP_200_OK)
+        serializer = VehiculoSerializer(Vehiculo.objects.all(), many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        marca = request.data.get('marca', '')
-        modelo = request.data.get('modelo', '')
-        precio = request.data.get('precio')
-        stock = request.data.get('stock')
-        anio_fabricacion = request.data.get('anio_fabricacion')
-
-        if not marca or not modelo or precio is None or stock is None or anio_fabricacion is None:
-            return Response({'error': 'Todos los campos son obligatorios'}, status=status.HTTP_400_BAD_REQUEST)
-
-        if len(marca) > 50 or len(modelo) > 50:
-            return Response({'error': 'La marca y el modelo no pueden superar los 50 caracteres'}, status=status.HTTP_400_BAD_REQUEST)
-
-        if int(precio) < 500000 or int(stock) < 0:
-            return Response({'error': 'El precio mínimo aceptado es de $500.000 y el stock no puede ser negativo'}, status=status.HTTP_400_BAD_REQUEST)
-            
-        if int(precio) > 100000000:
-            return Response({'error': 'El precio excede el límite máximo permitido de $100.000.000'}, status=status.HTTP_400_BAD_REQUEST)
-
-        vehiculo = Vehiculo.objects.create(
-            marca=marca,
-            modelo=modelo,
-            precio=precio,
-            stock=stock,
-            anio_fabricacion=anio_fabricacion
-        )
-
+        serializer = VehiculoSerializer(data=request.data)
+        if not serializer.is_valid():
+            return errores_vehiculo(serializer)
+        serializer.save()
         return Response({
             'mensaje': 'Vehículo creado correctamente',
-            'vehiculo': {
-                'id': vehiculo.id,
-                'marca': vehiculo.marca,
-                'modelo': vehiculo.modelo,
-                'precio': vehiculo.precio,
-                'stock': vehiculo.stock,
-                'anio_fabricacion': vehiculo.anio_fabricacion
-            }
+            'vehiculo': serializer.data
         }, status=status.HTTP_201_CREATED)
 
 
 class VehiculoDetalleApiView(APIView):
-    authentication_classes = [
-        JWTConSesionAuthentication,
-        SessionJWTAuthentication
-    ]
+    authentication_classes = [JWTConSesionAuthentication, SessionJWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request, id):
         vehiculo = get_object_or_404(Vehiculo, id=id)
-        return Response({
-            'id': vehiculo.id,
-            'marca': vehiculo.marca,
-            'modelo': vehiculo.modelo,
-            'precio': vehiculo.precio,
-            'stock': vehiculo.stock,
-            'anio_fabricacion': vehiculo.anio_fabricacion
-        }, status=status.HTTP_200_OK)
+        return Response(VehiculoSerializer(vehiculo).data, status=status.HTTP_200_OK)
 
     def put(self, request, id):
         vehiculo = get_object_or_404(Vehiculo, id=id)
-
-        marca = request.data.get('marca', vehiculo.marca)
-        modelo = request.data.get('modelo', vehiculo.modelo)
-        precio = request.data.get('precio', vehiculo.precio)
-        stock = request.data.get('stock', vehiculo.stock)
-        anio_fabricacion = request.data.get('anio_fabricacion', vehiculo.anio_fabricacion)
-
-        if len(marca) > 50 or len(modelo) > 50:
-            return Response({'error': 'La marca y el modelo no pueden superar los 50 caracteres'}, status=status.HTTP_400_BAD_REQUEST)
-
-        if int(precio) < 500000 or int(stock) < 0:
-            return Response({'error': 'El precio mínimo aceptado es de $500.000 y el stock no puede ser negativo'}, status=status.HTTP_400_BAD_REQUEST)
-            
-        if int(precio) > 100000000:
-            return Response({'error': 'El precio excede el límite máximo permitido de $100.000.000'}, status=status.HTTP_400_BAD_REQUEST)
-
-        vehiculo.marca = marca
-        vehiculo.modelo = modelo
-        vehiculo.precio = precio
-        vehiculo.stock = stock
-        vehiculo.anio_fabricacion = anio_fabricacion
-        vehiculo.save()
-
+        serializer = VehiculoSerializer(vehiculo, data=request.data)
+        if not serializer.is_valid():
+            return errores_vehiculo(serializer)
+        serializer.save()
         return Response({
             'mensaje': 'Vehículo actualizado correctamente',
-            'vehiculo': {
-                'id': vehiculo.id,
-                'marca': vehiculo.marca,
-                'modelo': vehiculo.modelo,
-                'precio': vehiculo.precio,
-                'stock': vehiculo.stock,
-                'anio_fabricacion': vehiculo.anio_fabricacion
-            }
+            'vehiculo': serializer.data
         }, status=status.HTTP_200_OK)
 
     def delete(self, request, id):
         vehiculo = get_object_or_404(Vehiculo, id=id)
         vehiculo.delete()
-        return Response({'mensaje': 'Vehículo eliminado correctamente'}, status=status.HTTP_204_NO_CONTENT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
