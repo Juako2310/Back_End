@@ -2,6 +2,11 @@ import json
 from datetime import timedelta
 from functools import wraps
 
+from drf_spectacular.extensions import OpenApiAuthenticationExtension
+from drf_spectacular.utils import extend_schema, OpenApiParameter, inline_serializer
+from rest_framework import serializers
+from drf_spectacular.types import OpenApiTypes
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.contrib.auth import authenticate, login, logout
@@ -391,6 +396,32 @@ class LoginAPIView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        tags=["Autenticacion"],
+        summary="Iniciar sesion",
+        description="Permite obtener los tokens Access y Refresh.",
+        request=inline_serializer(
+            name="LoginRequest",
+            fields={
+                "username": serializers.CharField(),
+                "password": serializers.CharField(write_only=True)
+            }
+        ),
+        responses={
+            200: inline_serializer(
+                name="LoginResponse",
+                fields={
+                    "mensaje": serializers.CharField(),
+                    "usuario": serializers.CharField(),
+                    "access": serializers.CharField(),
+                    "refresh": serializers.CharField()
+                }
+            ),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT
+        }
+    )
+
     def post(self, request):
 
         username = request.data.get("username")
@@ -437,6 +468,29 @@ class RefreshAPIView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        tags=["Autenticacion"],
+        summary="Renovar token",
+        description="Genera nuevos tokens utilizando el Refresh Token.",
+        request=inline_serializer(
+            name="RefreshRequest",
+            fields={
+                "refresh": serializers.CharField()
+            }
+        ),
+        responses={
+            200: inline_serializer(
+                name="RefreshResponse",
+                fields={
+                    "access": serializers.CharField(),
+                    "refresh": serializers.CharField()
+                }
+            ),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT
+        }
+    )
+
     def post(self, request):
 
         refresh = request.data.get("refresh")
@@ -474,6 +528,22 @@ class LogoutAPIView(APIView):
 
     authentication_classes = [JWTConSesionAuthentication]
     permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        tags=["Autenticacion"],
+        summary="Cerrar sesion",
+        description="Revoca la sesion y sus tokens JWT.",
+        request=None,
+        responses={
+            200: inline_serializer(
+                name="LogoutResponse",
+                fields={
+                    "mensaje": serializers.CharField()
+                }
+            ),
+            401: OpenApiTypes.OBJECT
+        }
+    )
 
     def post(self, request):
 
@@ -516,9 +586,37 @@ class VehiculosApiView(APIView):
     authentication_classes = [JWTConSesionAuthentication, SessionJWTAuthentication]
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        tags=["Vehiculos"],
+        summary="Listar vehiculos",
+        description="Muestra todos los vehiculos registrados.",
+        responses={
+            200: VehiculoSerializer(many=True),
+            401: OpenApiTypes.OBJECT
+        }
+    )
+
     def get(self, request):
         serializer = VehiculoSerializer(Vehiculo.objects.all(), many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @extend_schema(
+        tags=["Vehiculos"],
+        summary="Registrar vehiculo",
+        description="Registra un vehiculo validando sus datos.",
+        request=VehiculoSerializer,
+        responses={
+            201: inline_serializer(
+                name="VehiculoCreadoResponse",
+                fields={
+                    "mensaje": serializers.CharField(),
+                    "vehiculo": VehiculoSerializer()
+                }
+            ),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT
+        }
+    )
 
     def post(self, request):
         serializer = VehiculoSerializer(data=request.data)
@@ -535,9 +633,55 @@ class VehiculoDetalleApiView(APIView):
     authentication_classes = [JWTConSesionAuthentication, SessionJWTAuthentication]
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        tags=["Vehiculos"],
+        summary="Consultar vehiculo",
+        description="Obtiene un vehiculo mediante su ID.",
+        parameters=[
+            OpenApiParameter(
+                name="id",
+                type=int,
+                location=OpenApiParameter.PATH,
+                required=True
+            )
+        ],
+        responses={
+            200: VehiculoSerializer,
+            401: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT
+        }
+    )
+
     def get(self, request, id):
         vehiculo = get_object_or_404(Vehiculo, id=id)
         return Response(VehiculoSerializer(vehiculo).data, status=status.HTTP_200_OK)
+
+    @extend_schema(
+        tags=["Vehiculos"],
+        summary="Modificar vehiculo",
+        description="Actualiza los datos de un vehiculo existente.",
+        parameters=[
+            OpenApiParameter(
+                name="id",
+                type=int,
+                location=OpenApiParameter.PATH,
+                required=True
+            )
+        ],
+        request=VehiculoSerializer,
+        responses={
+            200: inline_serializer(
+                name="VehiculoActualizadoResponse",
+                fields={
+                    "mensaje": serializers.CharField(),
+                    "vehiculo": VehiculoSerializer()
+                }
+            ),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT
+        }
+    )
 
     def put(self, request, id):
         vehiculo = get_object_or_404(Vehiculo, id=id)
@@ -550,7 +694,49 @@ class VehiculoDetalleApiView(APIView):
             'vehiculo': serializer.data
         }, status=status.HTTP_200_OK)
 
+    @extend_schema(
+        tags=["Vehiculos"],
+        summary="Eliminar vehiculo",
+        description="Elimina un vehiculo mediante su ID.",
+        parameters=[
+            OpenApiParameter(
+                name="id",
+                type=int,
+                location=OpenApiParameter.PATH,
+                required=True
+            )
+        ],
+        responses={
+            204: None,
+            401: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT
+        }
+    )
+
     def delete(self, request, id):
         vehiculo = get_object_or_404(Vehiculo, id=id)
         vehiculo.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    
+class JWTConSesionSchema(OpenApiAuthenticationExtension):
+    target_class = "vehiculos_app.views.JWTConSesionAuthentication"
+    name = "jwtAuth"
+
+    def get_security_definition(self, auto_schema):
+        return {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT"
+        }
+
+
+class SessionJWTSchema(OpenApiAuthenticationExtension):
+    target_class = "vehiculos_app.views.SessionJWTAuthentication"
+    name = "cookieAuth"
+
+    def get_security_definition(self, auto_schema):
+        return {
+            "type": "apiKey",
+            "in": "cookie",
+            "name": "sessionid"
+        }
